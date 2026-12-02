@@ -1,0 +1,14 @@
+{
+  "name": "sindhi-world-book",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sindhi World Book Android app",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/push-notifications": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
