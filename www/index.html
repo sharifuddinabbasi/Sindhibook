@@ -2711,6 +2711,13 @@
                 }).catch(() => {});
             } catch (e) {}
         }
+        // All push tokens of a user (phone app + browser app can both be signed in): newest 4, no duplicates
+        function allPushTokens(u) {
+            if (!u) return [];
+            const list = Array.isArray(u.fcmTokens) ? u.fcmTokens.filter(Boolean) : [];
+            if (u.lastFcmToken && !list.includes(u.lastFcmToken)) list.push(u.lastFcmToken);
+            return list.slice(-4);
+        }
         // ---- Native Android app (Capacitor): push via the PushNotifications plugin ----
         const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
         let nativePushReady = false;
@@ -2795,9 +2802,25 @@
                 const tokenKey = 'swb_fcm_' + uid;
                 let last = {};
                 try { last = JSON.parse(localStorage.getItem(tokenKey)) || {}; } catch (e) {}
-                if (token && (last.token !== token || Date.now() - last.at > 12 * 60 * 60 * 1000)) {
+                let needWrite = !!token && (last.token !== token || Date.now() - last.at > 12 * 60 * 60 * 1000);
+                if (token && !needWrite) {
+                    // Self-heal: if another phone/app replaced our token in the profile, put it back
+                    try {
+                        const chk = await getDoc(doc(db, "users", uid));
+                        const cd = chk.exists() ? chk.data() : {};
+                        const cl = Array.isArray(cd.fcmTokens) ? cd.fcmTokens : [];
+                        if (!cl.includes(token) || cd.lastFcmToken !== token) needWrite = true;
+                    } catch (e) {}
+                }
+                if (token && needWrite) {
+                    let oldTokens = [];
+                    try {
+                        const meSnap = await getDoc(doc(db, "users", uid));
+                        if (meSnap.exists() && Array.isArray(meSnap.data().fcmTokens)) oldTokens = meSnap.data().fcmTokens.filter(Boolean);
+                    } catch (e) {}
+                    const newTokens = oldTokens.filter(t => t !== token).concat([token]).slice(-4);
                     await updateDoc(doc(db, "users", uid), {
-                        fcmTokens: [token],
+                        fcmTokens: newTokens,
                         lastFcmToken: token
                     }).catch(() => {});
                     // This phone now belongs to this user: remove the same token from any other account (e.g. an old logout)
@@ -4429,6 +4452,7 @@
         let deferredInstallPrompt = null;
 
         function isAppAlreadyInstalled() {
+            if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return true;
             return window.matchMedia('(display-mode: standalone)').matches ||
                    window.navigator.standalone === true ||
                    localStorage.getItem('sb_pwa_installed') === 'true';
@@ -6278,7 +6302,7 @@
             // Send Push Service ping & check response immediately at call time
             let pushOk = false;
             const rData = allUsersList.find(u => u.uid === activeChatFriendUid);
-            const rawTokens = rData?.lastFcmToken ? [rData.lastFcmToken] : (Array.isArray(rData?.fcmTokens) ? rData.fcmTokens.slice(-1) : []);
+            const rawTokens = allPushTokens(rData);
             if (rawTokens.length > 0) {
                 auth.currentUser.getIdToken().then(idToken => fetch(PUSH_SCRIPT_URL, {
                     method: "POST",
@@ -7792,9 +7816,7 @@
                 if (PUSH_SCRIPT_URL && PUSH_SCRIPT_URL.startsWith("https://")) {
                     const rData = allUsersList.find(u => u.uid === toUid);   // already live in memory
                     if (rData) {
-                        const rawTokens = rData.lastFcmToken
-                            ? [rData.lastFcmToken]
-                            : (Array.isArray(rData.fcmTokens) ? rData.fcmTokens.slice(-1) : []);
+                        const rawTokens = allPushTokens(rData);
                         if (rawTokens.length > 0) {
                             fetch(PUSH_SCRIPT_URL, {
                                 method: "POST",
@@ -7821,7 +7843,17 @@
                                 savePush(short);
                                 // Dead token (app reinstalled / logged out): remove it so the receiver gets a fresh one on next login
                                 if (/UNREGISTERED|NOT_FOUND|Device unregistered/i.test(String(txt))) {
-                                    updateDoc(doc(db, "users", toUid), { fcmTokens: [], lastFcmToken: null }).catch(() => {});
+                                    let deadList = null;
+                                    try {
+                                        const pj = JSON.parse(txt);
+                                        if (Array.isArray(pj.results)) deadList = pj.results.filter(r => r && r.token && /UNREGISTERED|NOT_FOUND|Device unregistered/i.test(String(r.body || ""))).map(r => r.token);
+                                    } catch (e) {}
+                                    if (deadList && deadList.length) {
+                                        const keep = allPushTokens(rData).filter(t => !deadList.includes(t));
+                                        updateDoc(doc(db, "users", toUid), { fcmTokens: keep, lastFcmToken: keep.length ? keep[keep.length - 1] : null }).catch(() => {});
+                                    } else {
+                                        updateDoc(doc(db, "users", toUid), { fcmTokens: [], lastFcmToken: null }).catch(() => {});
+                                    }
                                 }
                                 try {
                                     const parsed = JSON.parse(txt);
@@ -9808,9 +9840,8 @@
                     if (isPub) {
                         sendPostPush('post', docRef.id, imageUrl, text || "", null, meta);
                     } else {
-                        const friendTokens = (myFriendsList || [])
-                            .map(fid => { const fu = allUsersList.find(x => x.uid === fid); return fu && fu.lastFcmToken; })
-                            .filter(Boolean);
+                        const friendTokens = [].concat(...(myFriendsList || [])
+                            .map(fid => allPushTokens(allUsersList.find(x => x.uid === fid))));
                         if (friendTokens.length) sendPostPush('post', docRef.id, imageUrl, text || "", friendTokens, meta);
                     }
                 } catch (e) {}
