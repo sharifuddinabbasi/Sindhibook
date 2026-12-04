@@ -8,8 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      HAS_SIGNING: ${{ secrets.KEYSTORE_BASE64 != '' }}
     steps:
       - name: Code download karo
         uses: actions/checkout@v4
@@ -29,42 +27,31 @@ jobs:
       - name: Android project banao
         run: npx cap add android
 
-      - name: google-services.json (push notifications)
+      - name: google-services.json lagao
         run: |
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
-            echo "google-services.json laga diya"
-          else
-            echo "::warning::google-services.json repo mein nahi hai - push notifications kaam nahi karengi"
           fi
 
-      - name: App icon + notification icon lagao
+      - name: App icon lagao
         run: |
-          sudo apt-get update -y && sudo apt-get install -y imagemagick
-          RES=android/app/src/main/res
-          rm -rf $RES/mipmap-anydpi-v26
-          for pair in mdpi:48:24 hdpi:72:36 xhdpi:96:48 xxhdpi:144:72 xxxhdpi:192:96; do
-            IFS=: read d s n <<< "$pair"
-            mkdir -p $RES/mipmap-$d $RES/drawable-$d
-            for name in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert icon.png -resize ${s}x${s} $RES/mipmap-$d/$name.png
+          if [ -f icon.png ]; then
+            sudo apt-get update -y && sudo apt-get install -y imagemagick
+            RES=android/app/src/main/res
+            rm -rf $RES/mipmap-anydpi-v26
+            for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              IFS=: read d s <<< "$pair"
+              mkdir -p $RES/mipmap-$d
+              for name in ic_launcher ic_launcher_round ic_launcher_foreground; do
+                convert icon.png -resize ${s}x${s} $RES/mipmap-$d/$name.png
+              done
             done
-            # notification icon: safed silhouette
-            convert notif-icon.png -resize ${n}x${n} -channel RGB -evaluate set 100% +channel $RES/drawable-$d/ic_stat_swb.png
-          done
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<application#' $M
-          sed -i '0,/<activity/s##<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_swb" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/swb_notif_color" />\n        <activity#' $M
-          mkdir -p $RES/values
-          echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="swb_notif_color">#8B1E24</color></resources>' > $RES/values/swb_colors.xml
+          fi
 
-      - name: Permissions (camera, mic, notifications)
+      - name: Permissions add karo
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />#' $M
-
-      - name: Version number
-        run: sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          perl -i -pe 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|' $M
 
       - name: Web files sync karo
         run: npx cap sync android
@@ -78,35 +65,3 @@ jobs:
         with:
           name: SindhiWorldBook-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Signed release build (APK + AAB)
-        if: env.HAS_SIGNING == 'true'
-        working-directory: android
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > $RUNNER_TEMP/release.keystore
-          ./gradlew assembleRelease bundleRelease
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          UNSIGNED=app/build/outputs/apk/release/app-release-unsigned.apk
-          mkdir -p ../release
-          $BT/zipalign -p -f 4 $UNSIGNED $RUNNER_TEMP/aligned.apk
-          $BT/apksigner sign --ks $RUNNER_TEMP/release.keystore --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass pass:"$KEYSTORE_PASSWORD" --key-pass pass:"$KEY_PASSWORD" \
-            --out ../release/SindhiWorldBook.apk $RUNNER_TEMP/aligned.apk
-          $BT/apksigner verify ../release/SindhiWorldBook.apk
-          jarsigner -keystore $RUNNER_TEMP/release.keystore -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
-            -signedjar ../release/SindhiWorldBook.aab app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
-          rm -f $RUNNER_TEMP/release.keystore
-
-      - name: Release files upload
-        if: env.HAS_SIGNING == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: SindhiWorldBook-signed-release
-          path: |
-            release/SindhiWorldBook.apk
-            release/SindhiWorldBook.aab
