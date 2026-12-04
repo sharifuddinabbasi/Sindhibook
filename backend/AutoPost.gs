@@ -469,7 +469,7 @@ function sendPostPushToAll(postId, adminUid, text, nowMs, timeText) {
     {
       method: "post", contentType: "application/json",
       headers: { Authorization: "Bearer " + getFcmAccessToken() },
-      payload: JSON.stringify({ message: { topic: POST_TOPIC, webpush: { headers: { Urgency: "normal", TTL: "86400" } }, android: { priority: "HIGH", ttl: "86400s", notification: { title: ADMIN_NAME, body: text.slice(0, 150), channel_id: "default" } }, data: fields } }),
+      payload: JSON.stringify({ message: { topic: POST_TOPIC, webpush: { headers: { Urgency: "normal", TTL: "86400" } }, data: fields } }),
       muteHttpExceptions: true
     }
   );
