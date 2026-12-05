@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     
     <style>
         :root {
@@ -2529,8 +2529,7 @@
         let db;
         try {
             db = initializeFirestore(app, {
-                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
-                ...(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { experimentalForceLongPolling: true } : {})
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
             });
         } catch (e) {
             db = getFirestore(app);
@@ -2549,8 +2548,7 @@
         let chatDb;
         try {
             chatDb = initializeFirestore(chatApp, {
-                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
-                ...(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { experimentalForceLongPolling: true } : {})
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
             });
         } catch (e) {
             chatDb = getFirestore(chatApp);
@@ -2619,8 +2617,7 @@
         let notifyDb;
         try {
             notifyDb = initializeFirestore(notifyApp, {
-                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
-                ...(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { experimentalForceLongPolling: true } : {})
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
             });
         } catch (e) {
             notifyDb = getFirestore(notifyApp);
@@ -2633,6 +2630,16 @@
         // One request to Apps Script returns the passes for the chat project and the notification project
         let passesJob = null;
         function getProjectPasses(user) {
+            const cacheKey = "swb_passes_" + user.uid;
+            try {
+                const raw = localStorage.getItem(cacheKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.tokens && (Date.now() - parsed.ts) < 45 * 60 * 1000) {
+                        return Promise.resolve(parsed.tokens);
+                    }
+                }
+            } catch (e) {}
             if (passesJob && passesJob.uid === user.uid) return passesJob.promise;
             const job = { uid: user.uid };
             job.promise = (async () => {
@@ -2645,10 +2652,14 @@
                 });
                 const j = JSON.parse(await res.text());
                 if (j.status !== "success" || !j.tokens) throw new Error(j.message || "login pass failed");
+                try { localStorage.setItem(cacheKey, JSON.stringify({ tokens: j.tokens, ts: Date.now() })); } catch (e) {}
                 return j.tokens;
             })();
-            job.promise.catch(() => { if (passesJob === job) passesJob = null; });
-            setTimeout(() => { if (passesJob === job) passesJob = null; }, 60000);   // never reuse a pass for long
+            job.promise.catch(() => {
+                if (passesJob === job) passesJob = null;
+                try { localStorage.removeItem(cacheKey); } catch (e) {}
+            });
+            setTimeout(() => { if (passesJob === job) passesJob = null; }, 60000);
             passesJob = job;
             return job.promise;
         }
@@ -5511,6 +5522,7 @@
             }
 
             if (user) {
+                hideBootLoader();
                 const userDocRef = doc(db, "users", user.uid);
                 const userSnap = await getUserDocWithRetry(userDocRef, user.uid);
                 // Signed out while waiting: the next auth event updates the screen
@@ -10275,7 +10287,7 @@
             combinePosts();
             syncAnnouncementFromPosts(latestDocs);
             renderPostsList(latestDocs);
-            savePostPhotosOnPhone();
+            setTimeout(() => savePostPhotosOnPhone(), 8000);
             renderNotificationsPopup();
             if (!document.getElementById('popup-profile').classList.contains('hidden')) {
                 renderProfilePopup();
