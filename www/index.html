@@ -2479,6 +2479,11 @@
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 
         window.__swbModuleLoaded = true;
+        function isDeviceOnline() {
+            if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return true;
+            return isDeviceOnline();
+        }
+
         const DRIVE_URLS = [
             "https://script.google.com/macros/s/AKfycbyQZISldGyttphX2f31WoaxT1Yp0d-os7--AV3IRYFzTe_Z5tEtqYUB5nHaTK941Y1v/exec"
         ];
@@ -3804,7 +3809,7 @@
         window.createAnnouncement = async function() {
             const t = translations[currentLang];
             if (!isAdminUser()) return;
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -3986,7 +3991,7 @@
         window.publishFullPostAnnouncement = async function(annId) {
             if (!isAdminUser() || !annId) return;
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -4434,12 +4439,13 @@
         };
 
         window.addEventListener('offline', () => {
+            if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return;
             const t = translations[currentLang];
             showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
         });
 
         function isNetworkError(err) {
-            if (!navigator.onLine) return true;
+            if (!isDeviceOnline()) return true;
             const code = (err?.code || '').toLowerCase();
             const msg = (err?.message || '').toLowerCase();
             return code.includes('network-request-failed') ||
@@ -4633,7 +4639,7 @@
 
         window.sendLoginForgotPassword = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -5264,7 +5270,7 @@
 
         window.resendVerificationEmail = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -5319,7 +5325,7 @@
 
         window.registerUser = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -5391,7 +5397,7 @@
 
             document.getElementById('auth-message').classList.add('hidden');
 
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -5469,7 +5475,7 @@
                 const cached = await getDocFromCache(ref);
                 if (cached && cached.exists()) {
                     // Quietly check in the background that the account is not blocked
-                    if (navigator.onLine !== false) {
+                    if (isDeviceOnline()) {
                         getDoc(ref).then((snap) => {
                             const me = (auth.currentUser && auth.currentUser.email || "").toLowerCase().trim();
                             if (snap.exists() && snap.data().blocked === true && me !== ADMIN_EMAIL && auth.currentUser && auth.currentUser.uid === uid) signOut(auth);
@@ -5479,7 +5485,7 @@
                 }
             } catch (e) {}
             // 2) No saved copy yet: a known user with no internet still opens the app
-            if (navigator.onLine === false && known()) return offlineSnap();
+            if (!isDeviceOnline() && known()) return offlineSnap();
             while (auth.currentUser && auth.currentUser.uid === uid) {
                 try {
                     return await Promise.race([
@@ -5581,7 +5587,7 @@
                 document.getElementById('auth-section').classList.add('hidden');
                 document.getElementById('feed-section').classList.remove('hidden');
                 // App opened without internet: tell the user once (OK closes it)
-                if (navigator.onLine === false && !window.__swbOfflineShown) {
+                if (!isDeviceOnline() && !window.__swbOfflineShown) {
                     window.__swbOfflineShown = true;
                     setTimeout(() => {
                         const tOff = translations[currentLang];
@@ -7441,7 +7447,7 @@
 
         function waOpenPreview(file, kind) {
             if (!activeChatFriendUid || !currentUserObj) return;
-            if (!navigator.onLine) { waToast(wl('waNoInternet')); return; }
+            if (!isDeviceOnline()) { waToast(wl('waNoInternet')); return; }
             if (kind === 'file' && file.size > WA_MAX_FILE) { waToast(wl('waFileTooLarge')); return; }
             const toUid = activeChatFriendUid;
             const old = waById('wa-preview'); if (old) old.remove();
@@ -7502,7 +7508,7 @@
         let waRec = null;
         window.startVoiceRecord = async function () {
             if (waRec || !activeChatFriendUid || !currentUserObj) return;
-            if (!navigator.onLine) { waToast(wl('waNoInternet')); return; }
+            if (!isDeviceOnline()) { waToast(wl('waNoInternet')); return; }
             if (!navigator.mediaDevices || !window.MediaRecorder) { waToast(wl('waRecUnsupported')); return; }
             toggleAttachMenu(false);
             let stream;
@@ -7758,7 +7764,7 @@
         window.sendChatMessage = async function(e) {
             e.preventDefault();
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -8496,7 +8502,7 @@
         window.saveCroppedMyAvatar = async function() {
             const t = translations[currentLang];
             if (!myCropSrcUrl || !currentUserObj) return;
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -9002,7 +9008,7 @@
 
         window.deleteUserAccount = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -9076,7 +9082,7 @@
 
         window.triggerCustomResetEmail = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -9105,7 +9111,7 @@
 
         window.changeUserPassword = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -9569,7 +9575,7 @@
 
         window.submitResharePost = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -9715,7 +9721,7 @@
 
         window.createPost = async function() {
             const t = translations[currentLang];
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
@@ -10691,7 +10697,7 @@
             const t = translations[currentLang];
             const targetUser = findAnyUserByUid(targetUid);
             if (!isAdminUser() || !targetUser || !adminCropSrcUrl) return;
-            if (!navigator.onLine) {
+            if (!isDeviceOnline()) {
                 showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
                 return;
             }
