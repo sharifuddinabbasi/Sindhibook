@@ -2489,12 +2489,14 @@
         ];
         const PUSH_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQZISldGyttphX2f31WoaxT1Yp0d-os7--AV3IRYFzTe_Z5tEtqYUB5nHaTK941Y1v/exec";
         // Every call to the Apps Script now carries the user's login (idToken), which the script checks.
+        // On Capacitor Android, fallback to native CapacitorHttp ONLY for Apps Script so Firebase is never affected.
         (function () {
             const nativeFetch = window.fetch.bind(window);
             window.fetch = async function (input, init) {
+                const url = typeof input === "string" ? input : (input && input.url) || "";
+                const isAppsScript = url.indexOf("https://script.google.com/macros/") === 0;
                 try {
-                    const url = typeof input === "string" ? input : (input && input.url) || "";
-                    if (url.indexOf("https://script.google.com/macros/") === 0 && init && typeof init.body === "string") {
+                    if (isAppsScript && init && typeof init.body === "string") {
                         const payload = JSON.parse(init.body);
                         if (payload && typeof payload === "object" && !payload.idToken && auth.currentUser) {
                             payload.idToken = await auth.currentUser.getIdToken();
@@ -2502,7 +2504,21 @@
                         }
                     }
                 } catch (e) { /* send the request as it was */ }
-                return nativeFetch(input, init);
+                try {
+                    return await nativeFetch(input, init);
+                } catch (err) {
+                    const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+                    if (isAppsScript && capHttp && init && typeof init.body === "string") {
+                        const res = await capHttp.post({
+                            url: url,
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            data: init.body
+                        });
+                        const txt = typeof res.data === "string" ? res.data : JSON.stringify(res.data);
+                        return new Response(txt, { status: res.status || 200, headers: { "Content-Type": "application/json" } });
+                    }
+                    throw err;
+                }
             };
         })();
         const FCM_VAPID_KEY = "BIzEz16losQI06LKI5ZVl4l3eWpvj3JrX6yuweJ8ce6sfnlb1y7wSDlk0WhrfGeIyj8HqMuKOuRdSl_vxJpeIgM";
