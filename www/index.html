@@ -2481,7 +2481,7 @@
         window.__swbModuleLoaded = true;
         function isDeviceOnline() {
             if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return true;
-            return isDeviceOnline();
+            return navigator.onLine !== false;
         }
 
         const DRIVE_URLS = [
@@ -7776,11 +7776,7 @@
             try { await ensureChatAuth(); }
             catch (err) {
                 console.log("Chat login failed:", err);
-                if (navigator.onLine && err && err.message && !/Failed to fetch|NetworkError|network/i.test(err.message)) {
-                    showCustomAlert("Chat", "Chat login failed: " + escapeHTML(String(err.message)), "OK", "error");
-                } else {
-                    showCustomAlert(t.noInternetTitle, t.noInternetDesc, t.alertOkBtn, "network");
-                }
+                showCustomAlert("Chat Error", "Reason: " + escapeHTML(String(err && (err.code || err.message) || err)), "OK", "error");
                 return;
             }
 
@@ -9754,11 +9750,7 @@
                         await saveToFirestore(text, uploadResult.url, uploadResult.fileId, uploadResult.driveIndex);
                     } catch (err) {
                         const tErr = translations[currentLang];
-                        if (isNetworkError(err)) {
-                            showCustomAlert(tErr.noInternetTitle, tErr.noInternetDesc, tErr.alertOkBtn, "network");
-                        } else {
-                            showCustomAlert(tErr.postPhotoErrTitle, tErr.postPhotoErrDesc, tErr.alertOkBtn, "error");
-                        }
+                        showCustomAlert(tErr.postPhotoErrTitle, "Error: " + String(err && (err.code || err.message) || err), tErr.alertOkBtn, "error");
                     } finally {
                         btn.disabled = false;
                         btn.innerText = translations[currentLang].btnPost;
