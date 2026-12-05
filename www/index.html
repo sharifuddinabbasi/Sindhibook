@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -2047,7 +2047,7 @@
                 </div>
             </div>
 
-            <button id="btn-install-app" class="btn-install-app" onclick="triggerPwaInstall()">
+            <button id="btn-install-app" class="btn-install-app hidden" style="display:none !important;" onclick="triggerPwaInstall()">
                 <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
                 <span id="install-app-label">Install App</span>
             </button>
@@ -2529,7 +2529,8 @@
         let db;
         try {
             db = initializeFirestore(app, {
-                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
+                ...(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { experimentalForceLongPolling: true } : {})
             });
         } catch (e) {
             db = getFirestore(app);
@@ -2548,7 +2549,8 @@
         let chatDb;
         try {
             chatDb = initializeFirestore(chatApp, {
-                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
+                ...(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { experimentalForceLongPolling: true } : {})
             });
         } catch (e) {
             chatDb = getFirestore(chatApp);
@@ -2617,7 +2619,8 @@
         let notifyDb;
         try {
             notifyDb = initializeFirestore(notifyApp, {
-                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
+                ...(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { experimentalForceLongPolling: true } : {})
             });
         } catch (e) {
             notifyDb = getFirestore(notifyApp);
@@ -2630,16 +2633,6 @@
         // One request to Apps Script returns the passes for the chat project and the notification project
         let passesJob = null;
         function getProjectPasses(user) {
-            const cacheKey = "swb_passes_" + user.uid;
-            try {
-                const raw = localStorage.getItem(cacheKey);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && parsed.tokens && (Date.now() - parsed.ts) < 45 * 60 * 1000) {
-                        return Promise.resolve(parsed.tokens);
-                    }
-                }
-            } catch (e) {}
             if (passesJob && passesJob.uid === user.uid) return passesJob.promise;
             const job = { uid: user.uid };
             job.promise = (async () => {
@@ -2652,14 +2645,10 @@
                 });
                 const j = JSON.parse(await res.text());
                 if (j.status !== "success" || !j.tokens) throw new Error(j.message || "login pass failed");
-                try { localStorage.setItem(cacheKey, JSON.stringify({ tokens: j.tokens, ts: Date.now() })); } catch (e) {}
                 return j.tokens;
             })();
-            job.promise.catch(() => {
-                if (passesJob === job) passesJob = null;
-                try { localStorage.removeItem(cacheKey); } catch (e) {}
-            });
-            setTimeout(() => { if (passesJob === job) passesJob = null; }, 60000);
+            job.promise.catch(() => { if (passesJob === job) passesJob = null; });
+            setTimeout(() => { if (passesJob === job) passesJob = null; }, 60000);   // never reuse a pass for long
             passesJob = job;
             return job.promise;
         }
@@ -2843,19 +2832,18 @@
                     } catch (e) {}
                     try { localStorage.setItem(tokenKey, JSON.stringify({ token: token, at: Date.now() })); } catch (e) {}
                 }
-                // Join the "all posts" group once per phone token (retried on each app start until it works)
+                // Unsubscribe from the "all posts" topic so only message notifications arrive
                 if (token) {
-                    const topicKey = 'swb_topic_' + uid;
-                    let joined = null;
-                    try { joined = localStorage.getItem(topicKey); } catch (e) {}
-                    if (joined !== token) {
+                    const topicKey = 'swb_topic_unsub_' + uid;
+                    let unsubbed = null;
+                    try { unsubbed = localStorage.getItem(topicKey); } catch (e) {}
+                    if (unsubbed !== token) {
                         fetch(PUSH_SCRIPT_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" },
-                            body: JSON.stringify({ action: "topic_subscribe", token: token, subscribe: true }) })
+                            body: JSON.stringify({ action: "topic_subscribe", token: token, subscribe: false }) })
                         .then(r => r.text())
                         .then(txt => {
                             let j = null; try { j = JSON.parse(txt); } catch (e) {}
                             if (j && j.status === "ok") { try { localStorage.setItem(topicKey, token); } catch (e) {} }
-                            else console.log("Push group join failed:", txt);
                         }).catch(() => {});
                     }
                 }
@@ -4485,11 +4473,8 @@
         function updateInstallButtonVisibility() {
             const installBtn = document.getElementById('btn-install-app');
             if (!installBtn) return;
-            if (isAppAlreadyInstalled()) {
-                installBtn.classList.add('hidden');
-            } else {
-                installBtn.classList.remove('hidden');
-            }
+            installBtn.classList.add('hidden');
+            installBtn.style.setProperty('display', 'none', 'important');
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
@@ -5522,7 +5507,6 @@
             }
 
             if (user) {
-                hideBootLoader();
                 const userDocRef = doc(db, "users", user.uid);
                 const userSnap = await getUserDocWithRetry(userDocRef, user.uid);
                 // Signed out while waiting: the next auth event updates the screen
@@ -7941,6 +7925,7 @@
         // Tell other phones about a new post (everybody) or a new comment (only the owner's token).
         // Only a link and a short text travel in the push; the phone downloads the photo itself.
         function sendPostPush(kind, postId, imageUrl, text, tokens, meta) {
+            return; // Post push notifications disabled: only message notifications are enabled
             try {
                 if (!PUSH_SCRIPT_URL || !currentUserObj) return;
                 fetch(PUSH_SCRIPT_URL, {
@@ -10211,10 +10196,7 @@
             else if (postCategory === 'friends') out = feedRecent(sets.friends.concat(sets.mine));
             else {
                 const all = [...new Map(sets.mine.concat(sets.friends, sets.pub).map(p => [p.id, p])).values()];
-                const fresh = all.filter(p => feedInitialDone && !feedInitialIds.has(p.id)).sort((a, b) => postTime(b) - postTime(a));
-                const rest = all.filter(p => !(feedInitialDone && !feedInitialIds.has(p.id)))
-                    .sort((a, b) => feedHash(a.id + feedSeed) - feedHash(b.id + feedSeed));
-                out = fresh.concat(rest);
+                out = feedRecent(all);
             }
             if (pinnedPosts.size) {
                 const have = new Set(out.map(p => p.id));
@@ -10287,7 +10269,7 @@
             combinePosts();
             syncAnnouncementFromPosts(latestDocs);
             renderPostsList(latestDocs);
-            setTimeout(() => savePostPhotosOnPhone(), 8000);
+            savePostPhotosOnPhone();
             renderNotificationsPopup();
             if (!document.getElementById('popup-profile').classList.contains('hidden')) {
                 renderProfilePopup();
