@@ -1734,16 +1734,77 @@
             text-align: center;
             white-space: normal;
             font-family: 'IndoPakQuran', 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
-            font-size: 27px;
-            line-height: 2.7;
+            font-size: 32px;
+            line-height: 55px;
             font-weight: 400;
-            word-spacing: 0.2em;
+            word-spacing: 0.1em;
             letter-spacing: 0;
             text-rendering: optimizeLegibility;
             -webkit-font-smoothing: antialiased;
             font-variant-ligatures: common-ligatures;
-            color: #000000;
-            margin: 4px 0 8px;
+            color: #9E6B00;
+            background: #FFFFFF;
+            border: 18px solid #D4AF37;
+            padding: 12px 10px;
+            box-shadow: 0 4px 12px rgba(184, 134, 11, 0.14);
+            margin: 6px -12px 12px;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            cursor: pointer;
+            border-image-source: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc5MCcgaGVpZ2h0PSc5MCcgdmlld0JveD0nMCAwIDkwIDkwJz4gPGRlZnM+IDxwYXR0ZXJuIGlkPSdwMycgd2lkdGg9JzEwJyBoZWlnaHQ9JzEwJyBwYXR0ZXJuVW5pdHM9J3VzZXJTcGFjZU9uVXNlJz4gPHBhdGggZD0nTTUgMSBMOSA1IEw1IDkgTDEgNSBaJyBmaWxsPSdub25lJyBzdHJva2U9JyNDNTk2MUMnIHN0cm9rZS13aWR0aD0nMS4zJy8+IDxjaXJjbGUgY3g9JzUnIGN5PSc1JyByPScxLjQnIGZpbGw9JyM5RTZGMDAnLz4gPGNpcmNsZSBjeD0nMCcgY3k9JzAnIHI9JzEuMicgZmlsbD0nI0Q0QUYzNycvPiA8Y2lyY2xlIGN4PScxMCcgY3k9JzAnIHI9JzEuMicgZmlsbD0nI0Q0QUYzNycvPiA8Y2lyY2xlIGN4PScwJyBjeT0nMTAnIHI9JzEuMicgZmlsbD0nI0Q0QUYzNycvPiA8Y2lyY2xlIGN4PScxMCcgY3k9JzEwJyByPScxLjInIGZpbGw9JyNENEFGMzcnLz4gPC9wYXR0ZXJuPiA8L2RlZnM+IDxyZWN0IHg9JzEnIHk9JzEnIHdpZHRoPSc4OCcgaGVpZ2h0PSc4OCcgZmlsbD0ndXJsKCNwMyknIHN0cm9rZT0nI0E2N0MwMCcgc3Ryb2tlLXdpZHRoPScxLjUnLz4gPHJlY3QgeD0nMTUnIHk9JzE1JyB3aWR0aD0nNjAnIGhlaWdodD0nNjAnIGZpbGw9JyNGRkZERjcnIHN0cm9rZT0nI0I4ODYwQicgc3Ryb2tlLXdpZHRoPScyLjInLz4gPHJlY3QgeD0nMTknIHk9JzE5JyB3aWR0aD0nNTInIGhlaWdodD0nNTInIGZpbGw9J25vbmUnIHN0cm9rZT0nI0UwQjg0Qycgc3Ryb2tlLXdpZHRoPScxLjInLz4gPC9zdmc+"); border-image-slice: 24; border-image-repeat: round;
+        }
+        .post-content .ar-quran .ar-3d-txt {
+            display: block;
+            color: #9E6B00;
+            filter: url(#ar-gold-3d);
+            -webkit-filter: url(#ar-gold-3d);
+        }
+        .post-content .ar-quran.has-mehrab {
+            position: relative;
+            border: none;
+            border-image: none;
+            background: transparent;
+            box-shadow: none;
+            padding: 40px 26px 28px;
+        }
+        .post-content .ar-quran.has-mehrab .ar-frame-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            filter: drop-shadow(0 4px 10px rgba(184, 134, 11, 0.16));
+        }
+        .post-content .ar-quran.has-mehrab .ar-mehrab-head,
+        .post-content .ar-quran.has-mehrab > .ar-3d-txt,
+        .post-content .ar-quran.has-mehrab > .ar-hawala {
+            position: relative;
+            z-index: 1;
+        }
+        .post-content .ar-quran .ar-mehrab-head {
+            display: block;
+            margin: 0 auto 10px;
+            padding-bottom: 6px;
+        }
+        .post-content .ar-quran .ar-bismillah {
+            display: block;
+            font-size: 17px;
+            line-height: 29px;
+            margin: 0;
+        }
+        .post-content .ar-quran .ar-hawala {
+            display: block;
+            font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+            font-size: 14px;
+            line-height: 24px;
+            font-weight: 600;
+            color: #7A4F00;
+            filter: none;
+            -webkit-filter: none;
+            margin-top: 8px;
+            text-align: center;
         }
         /* Posts stop (snap) with their top just under the category bar when the feed is scrolled */
                                 .post-content .pl-gap { height: 1.6em; }
@@ -1976,6 +2037,44 @@
     </style>
 </head>
 <body>
+    <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+        <defs>
+            <filter id="ar-gold-3d" x="-6%" y="-12%" width="112%" height="130%" color-interpolation-filters="sRGB">
+                <!-- Crisp 3D drop shadow -->
+                <feGaussianBlur in="SourceAlpha" stdDeviation="1.0" result="shadowBlur"/>
+                <feOffset in="shadowBlur" dx="0" dy="2.6" result="shadowOff"/>
+                <feFlood flood-color="#2B1800" flood-opacity="0.32" result="shadowCol"/>
+                <feComposite in="shadowCol" in2="shadowOff" operator="in" result="dropShadow"/>
+
+                <!-- Sharp 3D extruded depth -->
+                <feOffset in="SourceAlpha" dx="0" dy="1.6" result="ext2"/>
+                <feFlood flood-color="#4E2F00" result="ext2Col"/>
+                <feComposite in="ext2Col" in2="ext2" operator="in" result="extrude2"/>
+
+                <feOffset in="SourceAlpha" dx="0" dy="0.8" result="ext1"/>
+                <feFlood flood-color="#7A4F00" result="ext1Col"/>
+                <feComposite in="ext1Col" in2="ext1" operator="in" result="extrude1"/>
+
+                <!-- Subtle metallic gold bevel highlight (keeps text sharp) -->
+                <feGaussianBlur in="SourceAlpha" stdDeviation="0.45" result="bevelBlur"/>
+                <feSpecularLighting in="bevelBlur" surfaceScale="1.8" specularConstant="0.55" specularExponent="28" lighting-color="#FFF2B2" result="specLight">
+                    <feDistantLight azimuth="235" elevation="55"/>
+                </feSpecularLighting>
+                <feComposite in="specLight" in2="SourceAlpha" operator="in" result="specClip"/>
+
+                <!-- Combine crisp gold face + subtle shine -->
+                <feComposite in="SourceGraphic" in2="specClip" operator="arithmetic" k1="0" k2="1" k3="0.45" k4="0" result="litGold"/>
+
+                <!-- Merge all layers cleanly -->
+                <feMerge>
+                    <feMergeNode in="dropShadow"/>
+                    <feMergeNode in="extrude2"/>
+                    <feMergeNode in="extrude1"/>
+                    <feMergeNode in="litGold"/>
+                </feMerge>
+            </filter>
+        </defs>
+    </svg>
 
     <script>
         // Keep the Post Category bar glued right under the sticky header (header height can change)
@@ -2489,14 +2588,12 @@
         ];
         const PUSH_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQZISldGyttphX2f31WoaxT1Yp0d-os7--AV3IRYFzTe_Z5tEtqYUB5nHaTK941Y1v/exec";
         // Every call to the Apps Script now carries the user's login (idToken), which the script checks.
-        // On Capacitor Android, fallback to native CapacitorHttp ONLY for Apps Script so Firebase is never affected.
         (function () {
             const nativeFetch = window.fetch.bind(window);
             window.fetch = async function (input, init) {
-                const url = typeof input === "string" ? input : (input && input.url) || "";
-                const isAppsScript = url.indexOf("https://script.google.com/macros/") === 0;
                 try {
-                    if (isAppsScript && init && typeof init.body === "string") {
+                    const url = typeof input === "string" ? input : (input && input.url) || "";
+                    if (url.indexOf("https://script.google.com/macros/") === 0 && init && typeof init.body === "string") {
                         const payload = JSON.parse(init.body);
                         if (payload && typeof payload === "object" && !payload.idToken && auth.currentUser) {
                             payload.idToken = await auth.currentUser.getIdToken();
@@ -2504,21 +2601,7 @@
                         }
                     }
                 } catch (e) { /* send the request as it was */ }
-                try {
-                    return await nativeFetch(input, init);
-                } catch (err) {
-                    const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
-                    if (isAppsScript && capHttp && init && typeof init.body === "string") {
-                        const res = await capHttp.post({
-                            url: url,
-                            headers: { "Content-Type": "text/plain;charset=utf-8" },
-                            data: init.body
-                        });
-                        const txt = typeof res.data === "string" ? res.data : JSON.stringify(res.data);
-                        return new Response(txt, { status: res.status || 200, headers: { "Content-Type": "application/json" } });
-                    }
-                    throw err;
-                }
+                return nativeFetch(input, init);
             };
         })();
         const FCM_VAPID_KEY = "BIzEz16losQI06LKI5ZVl4l3eWpvj3JrX6yuweJ8ce6sfnlb1y7wSDlk0WhrfGeIyj8HqMuKOuRdSl_vxJpeIgM";
@@ -4741,14 +4824,49 @@
             return ar > la;
         }
         // Every line is its own block: Arabic (aeraab) = big mushaf style, Sindhi/Urdu = right aligned, English = normal
+        function isQuranSurahPost(fullStr) {
+            const s = String(fullStr || '');
+            return /(سورۃ|سورة|سورت|سُورَ|قرآن|القرآن|القران|آیت|آية|آيات|آیات|\bsurah\b|\bsura\b|\bquran\b|\bal-quran\b|\bayah\b|\bayat\b)/i.test(s);
+        }
+        function isHawalaRefLine(line) {
+            const s = String(line || '').trim();
+            if (!s || s.length > 70) return false;
+            return /(سورۃ|سورة|سورت|سُورَ|صحيح|صحیح|بخاري|بخاری|مسلم|ترمذي|ترمذی|ابو داود|ابوداود|نسائي|نسائی|ابن ماجه|ابن ماجہ|آیت|آية|آيات|آیات)/i.test(s) && /[\d٠-٩:]/.test(s);
+        }
         function postTextHTML(str) {
-            const lines = String(str || '').replace(/\r/g, '').split('\n');
-            while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+            const fullStr = String(str || '');
+            const rawLines = fullStr.replace(/\r/g, '').split('\n');
+            while (rawLines.length && !rawLines[rawLines.length - 1].trim()) rawLines.pop();
+            const hasQuran = rawLines.some(l => isQuranLine(l));
+            const hawalaLines = hasQuran ? rawLines.filter(l => isHawalaRefLine(l)).map(l => l.trim()) : [];
+            const hawalaSet = new Set(hawalaLines);
+            const lines = rawLines.filter(l => !hawalaSet.has(l.trim()));
+
+            const needTaawuz = isQuranSurahPost(fullStr);
+            const hasAaozu = /(أَعُوذُ|اعوذ|أعوذ)/.test(fullStr);
+            const hasBismillah = /(بِسْمِ\s*الل|بسم\s*الل)/.test(fullStr);
+            let addedHeader = false;
+            let hawalaAppended = false;
             let out = '';
             lines.forEach((ln) => {
                 if (!ln.trim()) { out += '<div class="pl-gap"></div>'; return; }
                 if (isQuranLine(ln)) {
-                    out += `<div class="ar-quran" dir="rtl" lang="ar">${escapeHTML(ln.trim())}</div>`;
+                    let archInner = '';
+                    if (needTaawuz && !addedHeader) {
+                        addedHeader = true;
+                        if (!hasAaozu) archInner += `<span class="ar-bismillah">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</span>`;
+                        if (!hasBismillah) archInner += `<span class="ar-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>`;
+                    }
+                    let hawalaHtml = '';
+                    if (hawalaLines.length && !hawalaAppended) {
+                        hawalaAppended = true;
+                        hawalaHtml = `<span class="ar-hawala">${hawalaLines.map(h => escapeHTML(h)).join(' · ')}</span>`;
+                    }
+                    if (archInner) {
+                        out += `<div class="ar-quran has-mehrab" dir="rtl" lang="ar"><svg class="ar-frame-svg" aria-hidden="true"></svg><div class="ar-mehrab-head"><span class="ar-3d-txt">${archInner}</span></div><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${hawalaHtml}</div>`;
+                    } else {
+                        out += `<div class="ar-quran" dir="rtl" lang="ar"><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${hawalaHtml}</div>`;
+                    }
                 } else if (isRtlLine(ln)) {
                     out += `<div class="pl-rtl" dir="rtl">${linkifyHTML(ln)}</div>`;
                 } else {
@@ -12374,5 +12492,477 @@ ${shareUrl}`,
     })();
     </script>
 
+
+    <script>
+    (function () {
+        function wrapRtlLines(ctx, text, maxWidth) {
+            const paras = String(text || '').replace(/\r/g, '').split('\n');
+            const lines = [];
+            for (const p of paras) {
+                const words = p.trim().split(/\s+/).filter(Boolean);
+                let cur = '';
+                for (const w of words) {
+                    const test = cur ? (cur + ' ' + w) : w;
+                    if (ctx.measureText(test).width > maxWidth && cur) {
+                        lines.push(cur);
+                        cur = w;
+                    } else {
+                        cur = test;
+                    }
+                }
+                if (cur) lines.push(cur);
+            }
+            return lines.length ? lines : [''];
+        }
+
+        function drawGoldenBorder(ctx, W, H) {
+            const bw = 18;
+            const tile = 10;
+            // Pure white background
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, W, H);
+
+            // Outer border band with filigree diamond/dot pattern
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, W, H);
+            ctx.rect(bw, bw, W - bw * 2, H - bw * 2);
+            ctx.clip('evenodd');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, W, H);
+
+            for (let y = 0; y < H; y += tile) {
+                for (let x = 0; x < W; x += tile) {
+                    ctx.strokeStyle = '#C5961C';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(x + 5, y + 1);
+                    ctx.lineTo(x + 9, y + 5);
+                    ctx.lineTo(x + 5, y + 9);
+                    ctx.lineTo(x + 1, y + 5);
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#9E6F00';
+                    ctx.beginPath();
+                    ctx.arc(x + 5, y + 5, 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#D4AF37';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+
+            // Outer & inner golden frame lines
+            ctx.strokeStyle = '#A67C00';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(0.75, 0.75, W - 1.5, H - 1.5);
+
+            ctx.strokeStyle = '#B8860B';
+            ctx.lineWidth = 2.2;
+            ctx.strokeRect(bw - 1, bw - 1, W - (bw - 1) * 2, H - (bw - 1) * 2);
+
+            ctx.strokeStyle = '#E0B84C';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(bw + 3, bw + 3, W - (bw + 3) * 2, H - (bw + 3) * 2);
+        }
+
+        function draw3dGoldLine(ctx, text, x, y, fSize) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(45, 28, 0, 0.34)';
+            ctx.shadowBlur = 5;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 3;
+            ctx.fillStyle = '#4E2F00';
+            ctx.fillText(text, x, y + 2);
+            ctx.restore();
+
+            ctx.fillStyle = '#7A4F00';
+            ctx.fillText(text, x, y + 1);
+
+            const grad = ctx.createLinearGradient(0, y - fSize * 0.55, 0, y + fSize * 0.55);
+            grad.addColorStop(0, '#E3B02B');
+            grad.addColorStop(0.45, '#B37A08');
+            grad.addColorStop(1, '#8A5A00');
+            ctx.fillStyle = grad;
+            ctx.fillText(text, x, y);
+        }
+
+        function buildMehrabSvgPath(W, H, archH, d) {
+            const half = W / 2;
+            const cy1 = d + (archH - d) * 0.30;
+            const cx2L = d + (half - d) * 0.38;
+            const cx2R = W - cx2L;
+            const cy2 = d + (archH - d) * 0.05;
+            return `M ${d} ${H - d} L ${d} ${archH} C ${d} ${cy1} ${cx2L} ${cy2} ${half} ${d} C ${cx2R} ${cy2} ${W - d} ${cy1} ${W - d} ${archH} L ${W - d} ${H - d} Z`;
+        }
+
+        function traceMehrabCanvasPath(ctx, W, H, archH, d) {
+            const half = W / 2;
+            const cy1 = d + (archH - d) * 0.30;
+            const cx2L = d + (half - d) * 0.38;
+            const cx2R = W - cx2L;
+            const cy2 = d + (archH - d) * 0.05;
+            ctx.moveTo(d, H - d);
+            ctx.lineTo(d, archH);
+            ctx.bezierCurveTo(d, cy1, cx2L, cy2, half, d);
+            ctx.bezierCurveTo(cx2R, cy2, W - d, cy1, W - d, archH);
+            ctx.lineTo(W - d, H - d);
+            ctx.closePath();
+        }
+
+        function sampleMehrabChainPoints(W, H, archH, d, targetStep) {
+            const half = W / 2;
+            const cy1 = d + (archH - d) * 0.30;
+            const cx2L = d + (half - d) * 0.38;
+            const cx2R = W - cx2L;
+            const cy2 = d + (archH - d) * 0.05;
+
+            const samplePolyline = (poly) => {
+                const cum = [0];
+                for (let i = 1; i < poly.length; i++) {
+                    cum.push(cum[i - 1] + Math.hypot(poly[i].x - poly[i - 1].x, poly[i].y - poly[i - 1].y));
+                }
+                const totalLen = cum[cum.length - 1];
+                if (totalLen < 1) return [];
+                const count = Math.max(1, Math.round(totalLen / targetStep));
+                const step = totalLen / count;
+                const pointAt = (s) => {
+                    const clamped = Math.max(0, Math.min(totalLen, s));
+                    let lo = 0, hi = cum.length - 1;
+                    while (lo < hi - 1) {
+                        const mid = (lo + hi) >> 1;
+                        if (cum[mid] <= clamped) lo = mid; else hi = mid;
+                    }
+                    const segLen = cum[hi] - cum[lo] || 1;
+                    const f = (clamped - cum[lo]) / segLen;
+                    return {
+                        x: poly[lo].x + (poly[hi].x - poly[lo].x) * f,
+                        y: poly[lo].y + (poly[hi].y - poly[lo].y) * f
+                    };
+                };
+                const pts = [];
+                for (let i = 0; i < count; i++) {
+                    const s = (i + 0.5) * step;
+                    const p = pointAt(s);
+                    const p1 = pointAt(s - 0.8);
+                    const p2 = pointAt(s + 0.8);
+                    pts.push({ x: p.x, y: p.y, rx: step / 2, angle: Math.atan2(p2.y - p1.y, p2.x - p1.x) });
+                }
+                return pts;
+            };
+
+            const pushBezier = (arr, x0, y0, x1, y1, x2, y2, x3, y3, steps) => {
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps, mt = 1 - t;
+                    arr.push({
+                        x: mt*mt*mt*x0 + 3*mt*mt*t*x1 + 3*mt*t*t*x2 + t*t*t*x3,
+                        y: mt*mt*mt*y0 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y3
+                    });
+                }
+            };
+
+            // 1. Left side + full Mehrab arch + Right side (one smooth continuous chain)
+            const archLoop = [{ x: d, y: H - d }, { x: d, y: archH }];
+            pushBezier(archLoop, d, archH, d, cy1, cx2L, cy2, half, d, 64);
+            pushBezier(archLoop, half, d, cx2R, cy2, W - d, cy1, W - d, archH, 64);
+            archLoop.push({ x: W - d, y: H - d });
+
+            // 2. Bottom straight edge (separate so bottom corners stay sharp & clean like Hadith border)
+            const bottomSeg = [{ x: W - d, y: H - d }, { x: d, y: H - d }];
+
+            return samplePolyline(archLoop).concat(samplePolyline(bottomSeg));
+        }
+
+        let mehrabPatSeq = 0;
+        function updateMehrabFrameSvg(box) {
+            const svg = box.querySelector(':scope > .ar-frame-svg');
+            if (!svg) return;
+            const W = Math.round(box.clientWidth || 0);
+            const H = Math.round(box.clientHeight || 0);
+            if (W < 60 || H < 60) return;
+            if (svg.dataset.w === String(W) && svg.dataset.h === String(H)) return;
+            svg.dataset.w = String(W);
+            svg.dataset.h = String(H);
+
+            // Match Hadith border-image proportions exactly (10.5px filigree band + inner & accent lines)
+            const dOuter = 0.8;
+            const dInner = 11.8;
+            const dAccent = 15.2;
+            const headEl = box.querySelector(':scope > .ar-mehrab-head');
+            const archH = Math.min(Math.max(106, headEl ? (headEl.offsetTop + headEl.offsetHeight + 4) : 114), H - 36);
+            const cid = 'ar-mc-' + (++mehrabPatSeq);
+
+            const pOuter = buildMehrabSvgPath(W, H, archH, dOuter);
+            const pInner = buildMehrabSvgPath(W, H, archH, dInner);
+            const pAccent = buildMehrabSvgPath(W, H, archH, dAccent);
+
+            const dMid = (dOuter + dInner) / 2;
+            const pts = sampleMehrabChainPoints(W, H, archH, dMid, 8.2);
+            const ry = 3.7;
+            let chainSvg = '';
+            for (const pt of pts) {
+                const rx = pt.rx.toFixed(2);
+                const deg = (pt.angle * 180 / Math.PI).toFixed(2);
+                chainSvg += `<g transform="translate(${pt.x.toFixed(2)},${pt.y.toFixed(2)}) rotate(${deg})">` +
+                    `<path d="M ${-rx} 0 L 0 -${ry} L ${rx} 0 L 0 ${ry} Z" fill="none" stroke="#C5961C" stroke-width="1.2"/>` +
+                    `<circle cx="0" cy="0" r="1.2" fill="#9E6F00"/>` +
+                    `<circle cx="${rx}" cy="-3.8" r="1.0" fill="#D4AF37"/>` +
+                    `<circle cx="${rx}" cy="3.8" r="1.0" fill="#D4AF37"/>` +
+                    `</g>`;
+            }
+
+            svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+            svg.innerHTML = `<defs>` +
+                `<clipPath id="${cid}" clip-rule="evenodd"><path d="${pOuter} ${pInner}" clip-rule="evenodd"/></clipPath>` +
+                `</defs>` +
+                `<path d="${pOuter}" fill="#FFFFFF"/>` +
+                `<path d="${pInner}" fill="#FFFDF7"/>` +
+                `<g clip-path="url(#${cid})">${chainSvg}</g>` +
+                `<path d="${pOuter}" fill="none" stroke="#A67C00" stroke-width="1.4"/>` +
+                `<path d="${pInner}" fill="none" stroke="#B8860B" stroke-width="2.0"/>` +
+                `<path d="${pAccent}" fill="none" stroke="#E0B84C" stroke-width="1.1"/>`;
+        }
+
+        function refreshAllMehrabFrames() {
+            document.querySelectorAll('.post-content .ar-quran.has-mehrab').forEach(updateMehrabFrameSvg);
+        }
+        const mehrabMo = new MutationObserver(() => requestAnimationFrame(refreshAllMehrabFrames));
+        mehrabMo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', () => requestAnimationFrame(refreshAllMehrabFrames));
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => requestAnimationFrame(refreshAllMehrabFrames)).catch(() => {});
+        }
+        setTimeout(refreshAllMehrabFrames, 150);
+
+        function drawGoldenMehrabBorder(ctx, W, H, archH) {
+            const dOuter = 0.8;
+            const dInner = 11.8;
+            const dAccent = 15.2;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, W, H);
+
+            // Inner warm cream background matching Hadith card
+            ctx.beginPath();
+            traceMehrabCanvasPath(ctx, W, H, archH, dInner);
+            ctx.fillStyle = '#FFFDF7';
+            ctx.fill();
+
+            // Clip to the sleek filigree Mehrab band (matching Hadith border width)
+            ctx.save();
+            ctx.beginPath();
+            traceMehrabCanvasPath(ctx, W, H, archH, dOuter);
+            traceMehrabCanvasPath(ctx, W, H, archH, dInner);
+            ctx.clip('evenodd');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, W, H);
+
+            const dMid = (dOuter + dInner) / 2;
+            const pts = sampleMehrabChainPoints(W, H, archH, dMid, 8.2);
+            const ry = 3.7;
+            for (const pt of pts) {
+                ctx.save();
+                ctx.translate(pt.x, pt.y);
+                ctx.rotate(pt.angle);
+
+                ctx.strokeStyle = '#C5961C';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-pt.rx, 0);
+                ctx.lineTo(0, -ry);
+                ctx.lineTo(pt.rx, 0);
+                ctx.lineTo(0, ry);
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.fillStyle = '#9E6F00';
+                ctx.beginPath();
+                ctx.arc(0, 0, 1.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#D4AF37';
+                ctx.beginPath();
+                ctx.arc(pt.rx, -3.8, 1.0, 0, Math.PI * 2);
+                ctx.arc(pt.rx, 3.8, 1.0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+            ctx.restore();
+
+            // Outer, inner & accent golden Mehrab lines
+            ctx.beginPath();
+            traceMehrabCanvasPath(ctx, W, H, archH, dOuter);
+            ctx.strokeStyle = '#A67C00';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            ctx.beginPath();
+            traceMehrabCanvasPath(ctx, W, H, archH, dInner);
+            ctx.strokeStyle = '#B8860B';
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+
+            ctx.beginPath();
+            traceMehrabCanvasPath(ctx, W, H, archH, dAccent);
+            ctx.strokeStyle = '#E0B84C';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+        }
+
+        async function renderArBoxToJpgFile(el) {
+            if (document.fonts && document.fonts.ready) {
+                try { await document.fonts.ready; } catch (e) {}
+            }
+            const cs = getComputedStyle(el);
+            const rect = el.getBoundingClientRect();
+            const W = Math.max(320, Math.round(rect.width || 360));
+            const fontSize = parseFloat(cs.fontSize) || 32;
+            const lineHeight = parseFloat(cs.lineHeight) || 55;
+            const fontFamily = cs.fontFamily || "'IndoPakQuran', 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+            const bw = 18;
+            const padX = 16;
+            const padY = 18;
+            const maxTextW = W - (bw + padX) * 2;
+
+            const headEl = el.querySelector(':scope > .ar-mehrab-head');
+            const archLines = headEl
+                ? Array.from(headEl.querySelectorAll('.ar-bismillah')).map(s => (s.innerText || s.textContent || '').trim()).filter(Boolean)
+                : [];
+            const hasMehrab = el.classList.contains('has-mehrab') && archLines.length > 0;
+            const mainSpan = Array.from(el.children).find(c => c.classList && c.classList.contains('ar-3d-txt') && !c.classList.contains('ar-hawala'));
+            const hawalaSpan = el.querySelector(':scope > .ar-hawala');
+            const hawalaText = hawalaSpan ? (hawalaSpan.innerText || hawalaSpan.textContent || '').trim() : '';
+            const mainText = mainSpan ? (mainSpan.innerText || mainSpan.textContent || '') : (el.innerText || el.textContent || '');
+
+            const measureCanvas = document.createElement('canvas');
+            const mctx = measureCanvas.getContext('2d');
+            mctx.font = `400 ${fontSize}px ${fontFamily}`;
+            const lines = wrapRtlLines(mctx, mainText, maxTextW);
+
+            const archFontSize = 17;
+            const archLineH = 29;
+            const hawalaFontSize = 14;
+            const hawalaH = hawalaText ? 32 : 0;
+            const topOffset = hasMehrab ? 40 : (bw + padY);
+            const archBlockH = hasMehrab ? (archLines.length * archLineH + 14) : 0;
+            const archH = hasMehrab ? (topOffset + archBlockH) : 0;
+
+            const H = Math.max(140, Math.ceil(topOffset + archBlockH + lines.length * lineHeight + hawalaH + bw + padY));
+            const scale = 2;
+            const canvas = document.createElement('canvas');
+            canvas.width = W * scale;
+            canvas.height = H * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            if (hasMehrab) {
+                drawGoldenMehrabBorder(ctx, W, H, archH);
+            } else {
+                drawGoldenBorder(ctx, W, H);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.direction = 'rtl';
+
+            let y = topOffset;
+            if (hasMehrab) {
+                ctx.font = `400 ${archFontSize}px ${fontFamily}`;
+                y += archLineH / 2;
+                for (const al of archLines) {
+                    draw3dGoldLine(ctx, al, W / 2, y, archFontSize);
+                    y += archLineH;
+                }
+                y = topOffset + archBlockH;
+            }
+
+            ctx.font = `400 ${fontSize}px ${fontFamily}`;
+            y += lineHeight / 2;
+            for (const line of lines) {
+                draw3dGoldLine(ctx, line, W / 2, y, fontSize);
+                y += lineHeight;
+            }
+
+            if (hawalaText) {
+                ctx.save();
+                ctx.font = `600 ${hawalaFontSize}px "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif`;
+                ctx.fillStyle = '#7A4F00';
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.fillText(hawalaText, W / 2, y - lineHeight / 2 + 16);
+                ctx.restore();
+            }
+
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+            return new File([blob], 'sindhi-world-book.jpg', { type: 'image/jpeg' });
+        }
+
+        async function shareArBoxAsJpg(el) {
+            const card = el.closest('[id^="post-card-"]');
+            const postId = card ? card.id.replace('post-card-', '') : '';
+            const shareUrl = postId
+                ? (window.location.origin + window.location.pathname + '?post=' + encodeURIComponent(postId))
+                : window.location.href;
+
+            try {
+                const file = await renderArBoxToJpgFile(el);
+                if (navigator.share) {
+                    const dataWithFile = { files: [file], text: shareUrl, url: shareUrl };
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share(dataWithFile);
+                        return;
+                    }
+                    await navigator.share({ text: shareUrl, url: shareUrl });
+                    return;
+                }
+                // Fallback: download JPG and copy link
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(file);
+                a.download = 'sindhi-world-book.jpg';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(shareUrl).catch(() => {});
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                console.log('Arabic box share error:', err);
+            }
+        }
+
+        let lpTimer = null, sx = 0, sy = 0;
+        const cancelLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+
+        document.addEventListener('pointerdown', (e) => {
+            const box = e.target.closest && e.target.closest('.post-content .ar-quran');
+            if (!box) return;
+            sx = e.clientX;
+            sy = e.clientY;
+            cancelLp();
+            lpTimer = setTimeout(() => {
+                lpTimer = null;
+                if (navigator.vibrate) { try { navigator.vibrate(25); } catch (ex) {} }
+                shareArBoxAsJpg(box);
+            }, 500);
+        });
+
+        document.addEventListener('pointermove', (e) => {
+            if (lpTimer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) cancelLp();
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, cancelLp));
+        window.addEventListener('scroll', cancelLp, { passive: true });
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.closest && e.target.closest('.post-content .ar-quran')) e.preventDefault();
+        });
+    })();
+    </script>
 </body>
 </html>
