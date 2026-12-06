@@ -1734,8 +1734,8 @@
             text-align: center;
             white-space: normal;
             font-family: 'IndoPakQuran', 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
-            font-size: 32px;
-            line-height: 55px;
+            font-size: 30px;
+            line-height: 53px;
             font-weight: 400;
             word-spacing: 0.1em;
             letter-spacing: 0;
@@ -1745,9 +1745,9 @@
             color: #9E6B00;
             background: #FFFFFF;
             border: 18px solid #D4AF37;
-            padding: 12px 10px;
+            padding: 12px 4px;
             box-shadow: 0 4px 12px rgba(184, 134, 11, 0.14);
-            margin: 6px -12px 12px;
+            margin: 6px -14px 12px;
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
@@ -1766,7 +1766,7 @@
             border-image: none;
             background: transparent;
             box-shadow: none;
-            padding: 40px 26px 28px;
+            padding: 40px 18px 28px;
         }
         .post-content .ar-quran.has-mehrab .ar-frame-svg {
             position: absolute;
@@ -1779,6 +1779,7 @@
         }
         .post-content .ar-quran.has-mehrab .ar-mehrab-head,
         .post-content .ar-quran.has-mehrab > .ar-3d-txt,
+        .post-content .ar-quran.has-mehrab > .ar-tr-txt,
         .post-content .ar-quran.has-mehrab > .ar-hawala {
             position: relative;
             z-index: 1;
@@ -1793,6 +1794,47 @@
             font-size: 17px;
             line-height: 29px;
             margin: 0;
+        }
+        .post-content .ar-tr-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            margin: 0 0 4px 0;
+            direction: ltr;
+        }
+        .post-content .ar-tr-lbl {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--ajrak-blue);
+        }
+        .post-content .ar-tr-select {
+            background: #FFFFFF;
+            color: var(--ajrak-blue);
+            border: 1.5px solid var(--ajrak-gold);
+            border-radius: 14px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+        }
+        .post-content .ar-tr-select:focus {
+            border-color: var(--ajrak-red);
+        }
+        .post-content .ar-quran .ar-tr-txt {
+            display: block;
+            font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+            font-size: 14px;
+            line-height: 24px;
+            font-weight: 600;
+            color: #7A4F00;
+            filter: none;
+            -webkit-filter: none;
+            margin-top: 8px;
+            padding: 0;
+            text-align: center;
+            white-space: pre-wrap;
         }
         .post-content .ar-quran .ar-hawala {
             display: block;
@@ -1810,6 +1852,9 @@
                                 .post-content .pl-gap { height: 1.6em; }
         .post-content .pl-rtl { text-align: right; }
         .post-content .pl { direction: ltr; text-align: left; unicode-bidi: plaintext; }
+        .post-content .pl-tr-sd { color: #1B7A2B; font-weight: 700; font-size: 16px; }
+        .post-content .pl-tr-ur { color: #0B57D0; font-weight: 700; font-size: 16px; }
+        .post-content .pl-tr-en { color: #C62828; font-weight: 700; font-size: 16px; }
         .post-time { unicode-bidi: plaintext; text-align: start; }
 
         .post-content {
@@ -4621,8 +4666,16 @@
 
         const customVerifyPayload = urlParams.get('verifyEmail');
 
+        function getPublicBaseUrl() {
+            const h = (window.location.hostname || '').toLowerCase();
+            const p = (window.location.protocol || '').toLowerCase();
+            const isLocal = !h || h === 'localhost' || h === '127.0.0.1' || p === 'file:' || p === 'capacitor:' ||
+                (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+            return isLocal ? 'https://chat.sharifuddin.com/' : (window.location.origin + window.location.pathname);
+        }
+
         async function sendStyledVerificationEmail(emailStr, nameStr, uidStr) {
-            const baseUrl = window.location.origin + window.location.pathname;
+            const baseUrl = getPublicBaseUrl();
             let verifyUrl = "";
             try {
                 const verDoc = await addDoc(collection(db, "email_verifications"), {
@@ -4833,6 +4886,113 @@
             if (!s || s.length > 70) return false;
             return /(سورۃ|سورة|سورت|سُورَ|صحيح|صحیح|بخاري|بخاری|مسلم|ترمذي|ترمذی|ابو داود|ابوداود|نسائي|نسائی|ابن ماجه|ابن ماجہ|آیت|آية|آيات|آیات)/i.test(s) && /[\d٠-٩:]/.test(s);
         }
+        function extractArTranslations(lines) {
+            const tr = { en: [], sd: [], ur: [] };
+            const lineLangs = new Array(lines.length).fill(null);
+            let curLang = null;
+            for (let idx = 0; idx < lines.length; idx++) {
+                const s = String(lines[idx] || '').trim();
+                if (!s) { curLang = null; continue; }
+                if (isQuranLine(s) || isHawalaRefLine(s)) { curLang = null; continue; }
+                if (/^(?:https?:\/\/|www\.)/i.test(s)) continue;
+
+                // Explicit language labels if present
+                if (/^(?:english|eng)\s*[:\-–—]/i.test(s)) {
+                    curLang = 'en';
+                    lineLangs[idx] = 'en';
+                    const cleaned = s.replace(/^(?:english|eng)\s*[:\-–—]\s*/i, '').trim();
+                    if (cleaned) tr.en.push(cleaned);
+                    continue;
+                }
+                if (/^(?:sindhi|سنڌي)\s*[:\-–—]/i.test(s)) {
+                    curLang = 'sd';
+                    lineLangs[idx] = 'sd';
+                    const cleaned = s.replace(/^(?:sindhi|سنڌي)\s*[:\-–—]\s*/i, '').trim();
+                    if (cleaned) tr.sd.push(cleaned);
+                    continue;
+                }
+                if (/^(?:urdu|اردو)\s*[:\-–—]/i.test(s)) {
+                    curLang = 'ur';
+                    lineLangs[idx] = 'ur';
+                    const cleaned = s.replace(/^(?:urdu|اردو)\s*[:\-–—]\s*/i, '').trim();
+                    if (cleaned) tr.ur.push(cleaned);
+                    continue;
+                }
+
+                if (!isRtlLine(s) && /[A-Za-z]{2,}/.test(s)) {
+                    curLang = 'en';
+                    lineLangs[idx] = 'en';
+                    tr.en.push(s);
+                } else if (isRtlLine(s)) {
+                    const sdChars = (s.match(/[\u067A\u067B\u067D\u067F\u0680\u0683\u0684\u0687\u068A\u068C\u068D\u068F\u0699\u06A6\u06AA\u06B1\u06B3\u06BB\u06FD\u06FE]/g) || []).length;
+                    const sdWords = (s.match(/(?:^|\s)(آهي|آهن|جيئن|اهڙو|ڪونهي|سندس|توهان|اسان|منهنجا|پنهنجي|ٿئي|ٿو|ٿي|ٿا|ڪري|ڪيو|کي|کان|سان|۾|۽)(?=\s|$|[.،۔؟!])/g) || []).length;
+                    const urChars = (s.match(/[\u0679\u0688\u0691\u06BA\u06D2\u06C1]/g) || []).length;
+                    const urWords = (s.match(/(?:^|\s)(ہے|ہیں|نہیں|اور|میں|سے|کو|کے|کا|کی|تھا|تھی|تھے|ہو|کر|گیا|جاتا|والا|بے\s*شک|اپنے|تمہارے)(?=\s|$|[.،۔؟!])/g) || []).length;
+                    const sdScore = sdChars * 5 + sdWords * 3;
+                    const urScore = urChars * 5 + urWords * 3;
+                    if (sdScore > urScore) {
+                        curLang = 'sd';
+                        lineLangs[idx] = 'sd';
+                        tr.sd.push(s);
+                    } else if (urScore > sdScore) {
+                        curLang = 'ur';
+                        lineLangs[idx] = 'ur';
+                        tr.ur.push(s);
+                    } else if (curLang === 'sd' || curLang === 'ur') {
+                        lineLangs[idx] = curLang;
+                        tr[curLang].push(s);
+                    } else if (tr.sd.length === 0) {
+                        curLang = 'sd';
+                        lineLangs[idx] = 'sd';
+                        tr.sd.push(s);
+                    } else {
+                        curLang = 'ur';
+                        lineLangs[idx] = 'ur';
+                        tr.ur.push(s);
+                    }
+                }
+            }
+            return {
+                en: tr.en.join(' ').trim(),
+                sd: tr.sd.join(' ').trim(),
+                ur: tr.ur.join(' ').trim(),
+                lineLangs
+            };
+        }
+
+        window.onArTranslateChange = function(sel) {
+            if (!sel) return;
+            const bar = sel.closest('.ar-tr-bar');
+            const box = bar && bar.nextElementSibling && bar.nextElementSibling.classList.contains('ar-quran')
+                ? bar.nextElementSibling
+                : null;
+            if (!box) return;
+            const trEl = box.querySelector(':scope > .ar-tr-txt');
+            if (!trEl) return;
+            const val = sel.value || 'none';
+            if (val === 'none') {
+                trEl.textContent = '';
+                trEl.classList.add('hidden');
+            } else {
+                const key = val === 'en' ? 'trEn' : (val === 'sd' ? 'trSd' : 'trUr');
+                const txt = (box.dataset[key] || '').trim();
+                if (txt) {
+                    trEl.textContent = txt;
+                    trEl.setAttribute('dir', val === 'en' ? 'ltr' : 'rtl');
+                    trEl.setAttribute('lang', val);
+                    trEl.classList.remove('hidden');
+                } else {
+                    trEl.textContent = '';
+                    trEl.classList.add('hidden');
+                }
+            }
+            const svg = box.querySelector(':scope > .ar-frame-svg');
+            if (svg) svg.dataset.h = '';
+            if (typeof window.refreshAllMehrabFrames === 'function') {
+                requestAnimationFrame(() => window.refreshAllMehrabFrames());
+            }
+        };
+
         function postTextHTML(str) {
             const fullStr = String(str || '');
             const rawLines = fullStr.replace(/\r/g, '').split('\n');
@@ -4841,16 +5001,29 @@
             const hawalaLines = hasQuran ? rawLines.filter(l => isHawalaRefLine(l)).map(l => l.trim()) : [];
             const hawalaSet = new Set(hawalaLines);
             const lines = rawLines.filter(l => !hawalaSet.has(l.trim()));
+            const arTr = hasQuran ? extractArTranslations(lines) : { en: '', sd: '', ur: '', lineLangs: [] };
 
             const needTaawuz = isQuranSurahPost(fullStr);
             const hasAaozu = /(أَعُوذُ|اعوذ|أعوذ)/.test(fullStr);
             const hasBismillah = /(بِسْمِ\s*الل|بسم\s*الل)/.test(fullStr);
             let addedHeader = false;
             let hawalaAppended = false;
+            let addedTrDropdown = false;
+            let seenQuran = false;
             let out = '';
-            lines.forEach((ln) => {
+            lines.forEach((ln, idx) => {
                 if (!ln.trim()) { out += '<div class="pl-gap"></div>'; return; }
                 if (isQuranLine(ln)) {
+                    seenQuran = true;
+                    let trBarHtml = '';
+                    let trDataAttrs = '';
+                    let trSpanHtml = '';
+                    if (!addedTrDropdown) {
+                        addedTrDropdown = true;
+                        trBarHtml = `<div class="ar-tr-bar" dir="ltr"><span class="ar-tr-lbl">Translate</span><select class="ar-tr-select" aria-label="Translate" onchange="onArTranslateChange(this)"><option value="none" selected>None</option><option value="en">English</option><option value="sd">Sindhi</option><option value="ur">Urdu</option></select></div>`;
+                        trDataAttrs = ` data-tr-en="${escapeHTML(arTr.en)}" data-tr-sd="${escapeHTML(arTr.sd)}" data-tr-ur="${escapeHTML(arTr.ur)}"`;
+                        trSpanHtml = `<span class="ar-tr-txt hidden"></span>`;
+                    }
                     let archInner = '';
                     if (needTaawuz && !addedHeader) {
                         addedHeader = true;
@@ -4863,14 +5036,16 @@
                         hawalaHtml = `<span class="ar-hawala">${hawalaLines.map(h => escapeHTML(h)).join(' · ')}</span>`;
                     }
                     if (archInner) {
-                        out += `<div class="ar-quran has-mehrab" dir="rtl" lang="ar"><svg class="ar-frame-svg" aria-hidden="true"></svg><div class="ar-mehrab-head"><span class="ar-3d-txt">${archInner}</span></div><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${hawalaHtml}</div>`;
+                        out += `${trBarHtml}<div class="ar-quran has-mehrab" dir="rtl" lang="ar"${trDataAttrs}><svg class="ar-frame-svg" aria-hidden="true"></svg><div class="ar-mehrab-head"><span class="ar-3d-txt">${archInner}</span></div><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${trSpanHtml}${hawalaHtml}</div>`;
                     } else {
-                        out += `<div class="ar-quran" dir="rtl" lang="ar"><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${hawalaHtml}</div>`;
+                        out += `${trBarHtml}<div class="ar-quran" dir="rtl" lang="ar"${trDataAttrs}><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${trSpanHtml}${hawalaHtml}</div>`;
                     }
                 } else if (isRtlLine(ln)) {
-                    out += `<div class="pl-rtl" dir="rtl">${linkifyHTML(ln)}</div>`;
+                    const trCls = (seenQuran && arTr.lineLangs && arTr.lineLangs[idx]) ? (' pl-tr-' + arTr.lineLangs[idx]) : '';
+                    out += `<div class="pl-rtl${trCls}" dir="rtl">${linkifyHTML(ln)}</div>`;
                 } else {
-                    out += `<div class="pl">${linkifyHTML(ln)}</div>`;
+                    const trCls = (seenQuran && arTr.lineLangs && arTr.lineLangs[idx]) ? (' pl-tr-' + arTr.lineLangs[idx]) : '';
+                    out += `<div class="pl${trCls}">${linkifyHTML(ln)}</div>`;
                 }
             });
             return out;
@@ -12086,7 +12261,7 @@
         window.sharePost = async function(postId) {
             const t = translations[currentLang];
             const postObj = latestDocs.find(p => p.id === postId);
-            const baseUrl = window.location.origin + window.location.pathname;
+            const baseUrl = getPublicBaseUrl();
             const shareUrl = `${baseUrl}?post=${encodeURIComponent(postId)}`;
 
             const author = postObj?.authorName || "Sindhi World Book";
@@ -12731,6 +12906,7 @@ ${shareUrl}`,
         function refreshAllMehrabFrames() {
             document.querySelectorAll('.post-content .ar-quran.has-mehrab').forEach(updateMehrabFrameSvg);
         }
+        window.refreshAllMehrabFrames = refreshAllMehrabFrames;
         const mehrabMo = new MutationObserver(() => requestAnimationFrame(refreshAllMehrabFrames));
         mehrabMo.observe(document.body, { childList: true, subtree: true });
         window.addEventListener('resize', () => requestAnimationFrame(refreshAllMehrabFrames));
@@ -12816,17 +12992,17 @@ ${shareUrl}`,
         }
 
         async function renderArBoxToJpgFile(el) {
-            if (document.fonts && document.fonts.ready) {
+            if (document.fonts && document.fonts.status !== 'loaded' && document.fonts.ready) {
                 try { await document.fonts.ready; } catch (e) {}
             }
             const cs = getComputedStyle(el);
             const rect = el.getBoundingClientRect();
             const W = Math.max(320, Math.round(rect.width || 360));
-            const fontSize = parseFloat(cs.fontSize) || 32;
-            const lineHeight = parseFloat(cs.lineHeight) || 55;
+            const fontSize = parseFloat(cs.fontSize) || 30;
+            const lineHeight = parseFloat(cs.lineHeight) || 53;
             const fontFamily = cs.fontFamily || "'IndoPakQuran', 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
             const bw = 18;
-            const padX = 16;
+            const padX = 4;
             const padY = 18;
             const maxTextW = W - (bw + padX) * 2;
 
@@ -12836,6 +13012,9 @@ ${shareUrl}`,
                 : [];
             const hasMehrab = el.classList.contains('has-mehrab') && archLines.length > 0;
             const mainSpan = Array.from(el.children).find(c => c.classList && c.classList.contains('ar-3d-txt') && !c.classList.contains('ar-hawala'));
+            const trSpan = el.querySelector(':scope > .ar-tr-txt:not(.hidden)');
+            const trText = trSpan ? (trSpan.innerText || trSpan.textContent || '').trim() : '';
+            const trDir = trSpan ? (trSpan.getAttribute('dir') || 'rtl') : 'rtl';
             const hawalaSpan = el.querySelector(':scope > .ar-hawala');
             const hawalaText = hawalaSpan ? (hawalaSpan.innerText || hawalaSpan.textContent || '').trim() : '';
             const mainText = mainSpan ? (mainSpan.innerText || mainSpan.textContent || '') : (el.innerText || el.textContent || '');
@@ -12845,6 +13024,15 @@ ${shareUrl}`,
             mctx.font = `400 ${fontSize}px ${fontFamily}`;
             const lines = wrapRtlLines(mctx, mainText, maxTextW);
 
+            const trFontSize = 14;
+            const trLineH = 24;
+            let trLines = [];
+            if (trText) {
+                mctx.font = `600 ${trFontSize}px "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif`;
+                trLines = wrapRtlLines(mctx, trText, maxTextW);
+            }
+            const trBlockH = trLines.length ? (trLines.length * trLineH + 10) : 0;
+
             const archFontSize = 17;
             const archLineH = 29;
             const hawalaFontSize = 14;
@@ -12853,7 +13041,7 @@ ${shareUrl}`,
             const archBlockH = hasMehrab ? (archLines.length * archLineH + 14) : 0;
             const archH = hasMehrab ? (topOffset + archBlockH) : 0;
 
-            const H = Math.max(140, Math.ceil(topOffset + archBlockH + lines.length * lineHeight + hawalaH + bw + padY));
+            const H = Math.max(140, Math.ceil(topOffset + archBlockH + lines.length * lineHeight + trBlockH + hawalaH + bw + padY));
             const scale = 2;
             const canvas = document.createElement('canvas');
             canvas.width = W * scale;
@@ -12888,16 +13076,36 @@ ${shareUrl}`,
                 draw3dGoldLine(ctx, line, W / 2, y, fontSize);
                 y += lineHeight;
             }
+            let curY = y - lineHeight / 2;
+
+            if (trLines.length) {
+                ctx.save();
+                ctx.font = `600 ${trFontSize}px "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif`;
+                ctx.fillStyle = '#7A4F00';
+                ctx.direction = trDir;
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+                curY += 10 + trLineH / 2;
+                for (const tl of trLines) {
+                    ctx.fillText(tl, W / 2, curY);
+                    curY += trLineH;
+                }
+                curY -= trLineH / 2;
+                ctx.restore();
+            }
 
             if (hawalaText) {
                 ctx.save();
                 ctx.font = `600 ${hawalaFontSize}px "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif`;
                 ctx.fillStyle = '#7A4F00';
+                ctx.direction = 'rtl';
                 ctx.shadowColor = 'transparent';
                 ctx.shadowBlur = 0;
                 ctx.shadowOffsetX = 0;
                 ctx.shadowOffsetY = 0;
-                ctx.fillText(hawalaText, W / 2, y - lineHeight / 2 + 16);
+                ctx.fillText(hawalaText, W / 2, curY + 16);
                 ctx.restore();
             }
 
@@ -12905,25 +13113,60 @@ ${shareUrl}`,
             return new File([blob], 'sindhi-world-book.jpg', { type: 'image/jpeg' });
         }
 
+        function getArPublicBaseUrl() {
+            const h = (window.location.hostname || '').toLowerCase();
+            const p = (window.location.protocol || '').toLowerCase();
+            const isLocal = !h || h === 'localhost' || h === '127.0.0.1' || p === 'file:' || p === 'capacitor:' ||
+                (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+            return isLocal ? 'https://chat.sharifuddin.com/' : (window.location.origin + window.location.pathname);
+        }
+
         async function shareArBoxAsJpg(el) {
             const card = el.closest('[id^="post-card-"]');
             const postId = card ? card.id.replace('post-card-', '') : '';
+            const baseUrl = getArPublicBaseUrl();
             const shareUrl = postId
-                ? (window.location.origin + window.location.pathname + '?post=' + encodeURIComponent(postId))
-                : window.location.href;
+                ? (baseUrl + '?post=' + encodeURIComponent(postId))
+                : baseUrl;
 
             try {
                 const file = await renderArBoxToJpgFile(el);
+
+                // 1. Native Capacitor Share plugin (APK)
+                const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+                if (capShare) {
+                    const capFs = window.Capacitor.Plugins.Filesystem;
+                    if (capFs && file) {
+                        const b64 = await new Promise((res, rej) => {
+                            const fr = new FileReader();
+                            fr.onload = () => res(String(fr.result || '').split(',')[1] || '');
+                            fr.onerror = rej;
+                            fr.readAsDataURL(file);
+                        });
+                        const saved = await capFs.writeFile({
+                            path: 'sindhi-world-book-' + Date.now() + '.jpg',
+                            data: b64,
+                            directory: 'CACHE'
+                        });
+                        await capShare.share({ title: 'Sindhi World Book', text: shareUrl, url: saved.uri, files: [saved.uri] });
+                        return;
+                    }
+                    await capShare.share({ title: 'Sindhi World Book', text: shareUrl, url: shareUrl });
+                    return;
+                }
+
+                // 2. Mobile browser native share menu
                 if (navigator.share) {
                     const dataWithFile = { files: [file], text: shareUrl, url: shareUrl };
                     if (navigator.canShare && navigator.canShare({ files: [file] })) {
                         await navigator.share(dataWithFile);
                         return;
                     }
-                    await navigator.share({ text: shareUrl, url: shareUrl });
+                    await navigator.share({ title: 'Sindhi World Book', text: shareUrl, url: shareUrl });
                     return;
                 }
-                // Fallback: download JPG and copy link
+
+                // 3. Fallback if native share is unavailable (e.g. desktop): download JPG & copy link
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(file);
                 a.download = 'sindhi-world-book.jpg';
@@ -12933,7 +13176,7 @@ ${shareUrl}`,
                     await navigator.clipboard.writeText(shareUrl).catch(() => {});
                 }
             } catch (err) {
-                if (err && err.name === 'AbortError') return;
+                if (err && (err.name === 'AbortError' || /cancel/i.test(String(err.message || '')))) return;
                 console.log('Arabic box share error:', err);
             }
         }
