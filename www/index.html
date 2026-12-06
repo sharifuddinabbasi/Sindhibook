@@ -12295,6 +12295,47 @@ ${shareUrl}`
                 : `${author} shared a post on Sindhi World Book:
 ${shareUrl}`;
 
+            const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+            if (capShare) {
+                try {
+                    const capFs = window.Capacitor.Plugins.Filesystem;
+                    if (capFs && postObj && postObj.image) {
+                        try {
+                            const previewFile = await createTop25PercentImageFile(postObj.image);
+                            if (previewFile) {
+                                const b64 = await new Promise((res, rej) => {
+                                    const fr = new FileReader();
+                                    fr.onload = () => res(String(fr.result || '').split(',')[1] || '');
+                                    fr.onerror = rej;
+                                    fr.readAsDataURL(previewFile);
+                                });
+                                const saved = await capFs.writeFile({
+                                    path: 'swb-post-' + Date.now() + '.jpg',
+                                    data: b64,
+                                    directory: 'CACHE'
+                                });
+                                await capShare.share({
+                                    title: "Sindhi World Book",
+                                    text: shareText,
+                                    files: [saved.uri]
+                                });
+                                return;
+                            }
+                        } catch (fileErr) {
+                            if (fileErr && /cancel|abort/i.test(String(fileErr.message || fileErr.name || ''))) return;
+                        }
+                    }
+                    await capShare.share({
+                        title: "Sindhi World Book",
+                        text: shareText,
+                        url: shareUrl
+                    });
+                    return;
+                } catch (err) {
+                    if (err && /cancel|abort/i.test(String(err.message || err.name || ''))) return;
+                }
+            }
+
             if (navigator.share) {
                 try {
                     let previewFile = null;
@@ -13143,6 +13184,85 @@ ${shareUrl}`,
             return isLocal ? 'https://chat.sharifuddin.com/' : (window.location.origin + window.location.pathname);
         }
 
+        function showArBoxShareFallback(file, shareUrl) {
+            const old = document.getElementById('ar-share-fallback-modal');
+            if (old) old.remove();
+            const imgUrl = file ? URL.createObjectURL(file) : '';
+            const ov = document.createElement('div');
+            ov.id = 'ar-share-fallback-modal';
+            ov.style.cssText = 'position:fixed;inset:0;background:rgba(11,22,44,0.72);z-index:100020;display:flex;align-items:center;justify-content:center;padding:16px;';
+            const box = document.createElement('div');
+            box.style.cssText = 'background:#fff;width:100%;max-width:360px;border-radius:14px;border:1.5px solid #D4AF37;overflow:hidden;text-align:center;padding:14px;';
+            if (imgUrl) {
+                const im = document.createElement('img');
+                im.src = imgUrl;
+                im.style.cssText = 'width:100%;max-height:46vh;object-fit:contain;border-radius:8px;border:1px solid #EAE2D3;margin-bottom:10px;';
+                box.appendChild(im);
+            }
+            const btnRow = document.createElement('div');
+            btnRow.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+
+            const waBtn = document.createElement('button');
+            waBtn.type = 'button';
+            waBtn.textContent = '💬 Share on WhatsApp';
+            waBtn.style.cssText = 'background:#25D366;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;';
+            waBtn.onclick = () => {
+                window.open('https://wa.me/?text=' + encodeURIComponent(shareUrl), '_blank', 'noopener');
+            };
+            btnRow.appendChild(waBtn);
+
+            const cpBtn = document.createElement('button');
+            cpBtn.type = 'button';
+            cpBtn.textContent = '📋 Copy Link';
+            cpBtn.style.cssText = 'background:#14284B;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;';
+            cpBtn.onclick = async () => {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(shareUrl);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = shareUrl;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                    }
+                    cpBtn.textContent = '✅ Link Copied!';
+                } catch (e) {}
+            };
+            btnRow.appendChild(cpBtn);
+
+            if (imgUrl) {
+                const dlBtn = document.createElement('button');
+                dlBtn.type = 'button';
+                dlBtn.textContent = '⬇️ Save JPG';
+                dlBtn.style.cssText = 'background:#8B1E24;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;';
+                dlBtn.onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = imgUrl;
+                    a.download = 'sindhi-world-book.jpg';
+                    a.click();
+                };
+                btnRow.appendChild(dlBtn);
+            }
+
+            const clsBtn = document.createElement('button');
+            clsBtn.type = 'button';
+            clsBtn.textContent = '✕ Close';
+            clsBtn.style.cssText = 'background:#EAE2D3;color:#14284B;border:none;padding:9px;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;';
+            const closeModal = () => {
+                ov.remove();
+                if (imgUrl) setTimeout(() => URL.revokeObjectURL(imgUrl), 2000);
+            };
+            clsBtn.onclick = closeModal;
+            btnRow.appendChild(clsBtn);
+
+            box.appendChild(btnRow);
+            ov.appendChild(box);
+            ov.addEventListener('click', (ev) => { if (ev.target === ov) closeModal(); });
+            document.body.appendChild(ov);
+        }
+
         async function shareArBoxAsJpg(el) {
             const card = el.closest('[id^="post-card-"]');
             const postId = card ? card.id.replace('post-card-', '') : '';
@@ -13151,14 +13271,19 @@ ${shareUrl}`,
                 ? (baseUrl + '?post=' + encodeURIComponent(postId))
                 : baseUrl;
 
+            let file = null;
             try {
-                const file = await renderArBoxToJpgFile(el);
+                file = await renderArBoxToJpgFile(el);
+            } catch (renderErr) {
+                console.log('Arabic box render error:', renderErr);
+            }
 
-                // 1. Native Capacitor Share plugin (APK)
-                const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
-                if (capShare) {
-                    const capFs = window.Capacitor.Plugins.Filesystem;
-                    if (capFs && file) {
+            // 1. Native Capacitor Share plugin (APK)
+            const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+            if (capShare) {
+                const capFs = window.Capacitor.Plugins.Filesystem;
+                if (capFs && file) {
+                    try {
                         const b64 = await new Promise((res, rej) => {
                             const fr = new FileReader();
                             fr.onload = () => res(String(fr.result || '').split(',')[1] || '');
@@ -13170,36 +13295,67 @@ ${shareUrl}`,
                             data: b64,
                             directory: 'CACHE'
                         });
-                        await capShare.share({ title: 'Sindhi World Book', text: shareUrl, url: saved.uri, files: [saved.uri] });
-                        return;
+                        try {
+                            await capShare.share({ title: 'Sindhi World Book', text: shareUrl, files: [saved.uri] });
+                            return;
+                        } catch (e1) {
+                            if (e1 && /cancel|abort/i.test(String(e1.message || e1.name || ''))) return;
+                            await capShare.share({ title: 'Sindhi World Book', text: shareUrl, url: saved.uri });
+                            return;
+                        }
+                    } catch (fsErr) {
+                        if (fsErr && /cancel|abort/i.test(String(fsErr.message || fsErr.name || ''))) return;
+                        console.log('Capacitor file share fallback:', fsErr);
                     }
+                }
+                try {
                     await capShare.share({ title: 'Sindhi World Book', text: shareUrl, url: shareUrl });
                     return;
+                } catch (sErr) {
+                    if (sErr && /cancel|abort/i.test(String(sErr.message || sErr.name || ''))) return;
+                    console.log('Capacitor text share error:', sErr);
                 }
+            }
 
-                // 2. Mobile browser native share menu
-                if (navigator.share) {
-                    const dataWithFile = { files: [file], text: shareUrl, url: shareUrl };
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        await navigator.share(dataWithFile);
-                        return;
+            // 2. Mobile browser native share menu
+            if (navigator.share) {
+                if (file) {
+                    try {
+                        const dataWithFile = { files: [file], text: shareUrl, url: shareUrl };
+                        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                            await navigator.share(dataWithFile);
+                            return;
+                        }
+                    } catch (eFile) {
+                        if (eFile && (eFile.name === 'AbortError' || /cancel/i.test(String(eFile.message || '')))) return;
                     }
+                }
+                try {
                     await navigator.share({ title: 'Sindhi World Book', text: shareUrl, url: shareUrl });
                     return;
+                } catch (eUrl) {
+                    if (eUrl && (eUrl.name === 'AbortError' || /cancel/i.test(String(eUrl.message || '')))) return;
                 }
+            }
 
-                // 3. Fallback if native share is unavailable (e.g. desktop): download JPG & copy link
+            // 3. Fallback (Android APK without Share plugin / Desktop): copy link + open share popup
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(shareUrl);
+                }
+            } catch (e) {}
+
+            const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+            if (isNative) {
+                showArBoxShareFallback(file, shareUrl);
+            } else if (file) {
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(file);
                 a.download = 'sindhi-world-book.jpg';
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(shareUrl).catch(() => {});
-                }
-            } catch (err) {
-                if (err && (err.name === 'AbortError' || /cancel/i.test(String(err.message || '')))) return;
-                console.log('Arabic box share error:', err);
+            } else {
+                showArBoxShareFallback(null, shareUrl);
             }
         }
 
