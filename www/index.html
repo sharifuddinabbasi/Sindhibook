@@ -37,6 +37,8 @@
 
         html {
             scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
 
         body {
@@ -48,6 +50,8 @@
             background-size: 40px 40px;
             color: var(--text-dark);
             overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
 
         html[lang="sd"] body,
@@ -1734,8 +1738,10 @@
             text-align: center;
             white-space: normal;
             font-family: 'IndoPakQuran', 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
-            font-size: 30px;
-            line-height: 53px;
+            font-size: var(--ar-quran-fs, 30px);
+            line-height: var(--ar-quran-lh, 53px);
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
             font-weight: 400;
             word-spacing: 0.1em;
             letter-spacing: 0;
@@ -2128,8 +2134,24 @@
                 var h = document.querySelector('header');
                 if (h) document.documentElement.style.setProperty('--swb-header-h', (h.getBoundingClientRect().height - 1) + 'px');
             }
+            function normalizeWebViewTextScale() {
+                try {
+                    var probe = document.createElement('div');
+                    probe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;font-size:100px;line-height:1;-webkit-text-size-adjust:100%;text-size-adjust:100%;';
+                    probe.textContent = 'M';
+                    document.body.appendChild(probe);
+                    var actual = parseFloat(getComputedStyle(probe).fontSize) || 100;
+                    probe.remove();
+                    if (actual > 102 && actual < 300) {
+                        var ratio = 100 / actual;
+                        document.documentElement.style.setProperty('--ar-quran-fs', (30 * ratio).toFixed(2) + 'px');
+                        document.documentElement.style.setProperty('--ar-quran-lh', (53 * ratio).toFixed(2) + 'px');
+                    }
+                } catch (e) {}
+            }
             document.addEventListener('DOMContentLoaded', function () {
                 setH();
+                normalizeWebViewTextScale();
                 var h = document.querySelector('header');
                 if (h && window.ResizeObserver) new ResizeObserver(setH).observe(h);
                 window.addEventListener('resize', setH);
