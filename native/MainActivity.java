@@ -32,14 +32,14 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         // App is on screen now: the web call screen takes over, stop the native ringing
         NotificationManagerCompat.from(this).cancel(CallMessagingService.NOTIF_ID);
     }
 
     @Override
-    protected void onStop() {
+    public void onStop() {
         super.onStop();
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(false);
