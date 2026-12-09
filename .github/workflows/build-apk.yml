@@ -82,6 +82,14 @@ jobs:
           print("AndroidManifest.xml safely updated!")
           '
 
+      - name: Full-screen call (native code)
+        run: |
+          PKG_DIR=android/app/src/main/java/com/sindhiworldbook/app
+          mkdir -p $PKG_DIR
+          cp native/*.java $PKG_DIR/
+          python3 native/patch_manifest.py
+          sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.firebase:firebase-messaging:24.0.0"/' android/app/build.gradle
+
       - name: Version number
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
