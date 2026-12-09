@@ -2918,6 +2918,11 @@
                     // Notification tapped: open the post or the chat
                     await PN.addListener('pushNotificationActionPerformed', (a) => {
                         const d = (a && a.notification && a.notification.data) || {};
+                        if (d.callId || /voice call|video call/i.test(String((a.notification && (a.notification.body || a.notification.title)) || ''))) {
+                            // Incoming-call notification tapped: restart the call listener so the call screen opens
+                            try { window.swbResumeCalls && window.swbResumeCalls(); setTimeout(() => window.swbResumeCalls && window.swbResumeCalls(), 1500); } catch (e) {}
+                            return;
+                        }
                         if (d.type === 'post' && d.postId) {
                             pendingSharedPostId = d.postId;
                             try { Promise.resolve(ensurePostLoaded(d.postId)).then(() => openPendingSharedPost()); } catch (e) {}
@@ -6791,6 +6796,16 @@
                 scheduleCallsRetry(err);
             });
         }
+
+        // Re-subscribe to ringing calls (the WebView listener can go stale while the app is in the background)
+        window.swbResumeCalls = function() {
+            try {
+                if (!currentUserObj || callState.active) return;
+                if (unsubscribeIncomingCalls) { try { unsubscribeIncomingCalls(); } catch (e) {} unsubscribeIncomingCalls = null; }
+                listenToIncomingCalls();
+            } catch (e) {}
+        };
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') window.swbResumeCalls(); });
 
         window.acceptIncomingCall = async function() {
             if (!callState.active || !callState.callId || callState.role !== 'callee') return;
