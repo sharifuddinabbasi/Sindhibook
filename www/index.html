@@ -5020,6 +5020,11 @@
             }
         };
 
+        // Same sukun shape as the Bismillah header (U+0652), instead of the round "degree" sukun (U+06E1)
+        function arSukunLikeBismillah(t) {
+            return String(t || '').replace(/\u06E1/g, '\u0652');
+        }
+
         function postTextHTML(str) {
             const fullStr = String(str || '');
             const rawLines = fullStr.replace(/\r/g, '').split('\n');
@@ -5063,9 +5068,9 @@
                         hawalaHtml = `<span class="ar-hawala">${hawalaLines.map(h => escapeHTML(h)).join(' · ')}</span>`;
                     }
                     if (archInner) {
-                        out += `${trBarHtml}<div class="ar-quran has-mehrab" dir="rtl" lang="ar"${trDataAttrs}><svg class="ar-frame-svg" aria-hidden="true"></svg><div class="ar-mehrab-head"><span class="ar-3d-txt">${archInner}</span></div><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${trSpanHtml}${hawalaHtml}</div>`;
+                        out += `${trBarHtml}<div class="ar-quran has-mehrab" dir="rtl" lang="ar"${trDataAttrs}><svg class="ar-frame-svg" aria-hidden="true"></svg><div class="ar-mehrab-head"><span class="ar-3d-txt">${archInner}</span></div><span class="ar-3d-txt">${escapeHTML(arSukunLikeBismillah(ln.trim()))}</span>${trSpanHtml}${hawalaHtml}</div>`;
                     } else {
-                        out += `${trBarHtml}<div class="ar-quran" dir="rtl" lang="ar"${trDataAttrs}><span class="ar-3d-txt">${escapeHTML(ln.trim())}</span>${trSpanHtml}${hawalaHtml}</div>`;
+                        out += `${trBarHtml}<div class="ar-quran" dir="rtl" lang="ar"${trDataAttrs}><span class="ar-3d-txt">${escapeHTML(arSukunLikeBismillah(ln.trim()))}</span>${trSpanHtml}${hawalaHtml}</div>`;
                     }
                 } else if (isRtlLine(ln)) {
                     const trCls = (seenQuran && arTr.lineLangs && arTr.lineLangs[idx]) ? (' pl-tr-' + arTr.lineLangs[idx]) : '';
